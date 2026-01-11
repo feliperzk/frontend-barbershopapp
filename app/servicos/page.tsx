@@ -8,7 +8,9 @@ import { Heart, Clock, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { BottomNavigation } from "@/components/mobile/bottom-navigation"
 import { DesktopSidebar } from "@/components/desktop/desktop-sidebar"
-import { useApp } from "@/contexts/app-context"
+import { useApi } from "@/contexts/app-context"
+import { useAuthState } from "@/contexts/auth-context"
+import { Service } from "@/lib/api"
 import Image from "next/image"
 
 export default function ServicosPage() {
@@ -16,8 +18,10 @@ export default function ServicosPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [favorites, setFavorites] = useState<string[]>([])
   const [selectedCategory, setSelectedCategory] = useState("Todos")
+  const [services, setServices] = useState<Service[]>([])
 
-  const { services, userName } = useApp()
+  const { api } = useApi()
+  const { user } = useAuthState()
 
   useEffect(() => {
     const checkMobile = () => {
@@ -29,6 +33,18 @@ export default function ServicosPage() {
 
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
+
+  useEffect(() => {
+    async function fetchServices() {
+      try {
+        const allServices = await api.getServices()
+        setServices(allServices)
+      } catch (error) {
+        console.error("Failed to fetch services", error)
+      }
+    }
+    fetchServices()
+  }, [api])
 
   const categories = ["Todos", "Corte", "Barba", "Combo", "Extras"]
 
@@ -153,7 +169,7 @@ export default function ServicosPage() {
   // Desktop
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <DesktopSidebar userName={userName} />
+      <DesktopSidebar userName={user?.name} />
 
       <div className="ml-64 min-h-screen bg-gray-900">
         <div className="p-6 border-b border-gray-700">
