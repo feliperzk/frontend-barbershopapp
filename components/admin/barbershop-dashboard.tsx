@@ -1,18 +1,43 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Calendar, DollarSign, Users, Scissors, TrendingUp, Clock, Star, BarChart3, Settings, Plus } from "lucide-react"
-import { useAuth } from "@/contexts/auth-context"
-import { useApp } from "@/contexts/app-context"
+import { useAuthState } from "@/contexts/auth-context"
+import { useApi } from "@/contexts/app-context"
+import { Appointment, Barber, Service } from "@/lib/api"
+import { UserRole } from "@/types/roles"
 
 export function BarbershopDashboard() {
-  const { user } = useAuth()
-  const { appointments, barbers, services } = useApp()
+  const { user } = useAuthState()
+  const { api } = useApi()
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [barbers, setBarbers] = useState<Barber[]>([])
+  const [services, setServices] = useState<Service[]>([])
   const [selectedPeriod, setSelectedPeriod] = useState("today")
+
+  useEffect(() => {
+    async function fetchData() {
+      if (user && user.role === UserRole.BARBER_ADMIN && user.barbershopId) {
+        try {
+          const [barbershopAppointments, allBarbers, allServices] = await Promise.all([
+            api.getBarbershopAppointments(user.barbershopId),
+            api.getBarbers(),
+            api.getServices(),
+          ])
+          setAppointments(barbershopAppointments)
+          setBarbers(allBarbers)
+          setServices(allServices)
+        } catch (error) {
+          console.error("Failed to fetch dashboard data", error)
+        }
+      }
+    }
+    fetchData()
+  }, [api, user])
 
   // Estatísticas calculadas
   const todayAppointments = appointments.filter((apt) => {
@@ -22,16 +47,16 @@ export function BarbershopDashboard() {
 
   const monthlyRevenue = appointments
     .filter((apt) => apt.status === "completed")
-    .reduce((sum, apt) => sum + apt.service.price, 0)
+    .reduce((sum, apt) => sum + apt.price, 0)
 
   const completionRate =
     appointments.length > 0
       ? (appointments.filter((apt) => apt.status === "completed").length / appointments.length) * 100
       : 0
 
-  const avgRating = appointments
-    .filter((apt) => apt.rating)
-    .reduce((sum, apt, _, arr) => sum + (apt.rating || 0) / arr.length, 0)
+  // const avgRating = appointments
+  //   .filter((apt) => apt.rating)
+  //   .reduce((sum, apt, _, arr) => sum + (apt.rating || 0) / arr.length, 0)
 
   return (
     <div className="min-h-screen bg-gray-900 text-white">
@@ -118,10 +143,12 @@ export function BarbershopDashboard() {
               <Star className="h-4 w-4 text-yellow-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-white">{avgRating.toFixed(1)}</div>
+              {/* <div className="text-2xl font-bold text-white">{avgRating.toFixed(1)}</div>
               <p className="text-xs text-gray-400">
                 Baseado em {appointments.filter((apt) => apt.rating).length} avaliações
-              </p>
+              </p> */}
+               <div className="text-2xl font-bold text-white">N/A</div>
+              <p className="text-xs text-gray-400">Dados de avaliação indisponíveis</p>
             </CardContent>
           </Card>
         </div>
@@ -139,15 +166,15 @@ export function BarbershopDashboard() {
               <div className="space-y-4">
                 {todayAppointments.slice(0, 5).map((appointment) => (
                   <div key={appointment.id} className="flex items-center gap-3 p-3 bg-gray-700 rounded-lg">
-                    <Avatar className="w-20 h-20">
-                      <AvatarImage src="/images/barbeiro1.jpg" />
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={"/images/perfil-padrao.jpg"} />
                       <AvatarFallback className="bg-blue-600 text-white">
-                        {appointment.clientName.charAt(0)}
+                        {/* {appointment.clientName.charAt(0)} */}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <p className="text-white font-medium">{appointment.clientName}</p>
-                      <p className="text-gray-400 text-sm">{appointment.service.name}</p>
+                      {/* <p className="text-white font-medium">{appointment.clientName}</p> */}
+                      <p className="text-gray-400 text-sm">{appointment.service}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-white font-medium">{appointment.time}</p>
@@ -190,7 +217,7 @@ export function BarbershopDashboard() {
                   const barberAppointments = appointments.filter((apt) => apt.barberId === barber.id)
                   const revenue = barberAppointments
                     .filter((apt) => apt.status === "completed")
-                    .reduce((sum, apt) => sum + apt.service.price, 0)
+                    .reduce((sum, apt) => sum + apt.price, 0)
 
                   return (
                     <div key={barber.id} className="flex items-center gap-3 p-3 bg-gray-700 rounded-lg">
@@ -204,10 +231,10 @@ export function BarbershopDashboard() {
                       </div>
                       <div className="text-right">
                         <p className="text-green-400 font-medium">R$ {revenue.toFixed(2)}</p>
-                        <div className="flex items-center gap-1">
+                        {/* <div className="flex items-center gap-1">
                           <Star className="w-3 h-3 text-yellow-500 fill-current" />
                           <span className="text-yellow-500 text-sm">{barber.rating}</span>
-                        </div>
+                        </div> */}
                       </div>
                     </div>
                   )
@@ -228,7 +255,7 @@ export function BarbershopDashboard() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {services.slice(0, 3).map((service) => {
-                const serviceAppointments = appointments.filter((apt) => apt.serviceId === service.id)
+                const serviceAppointments = appointments.filter((apt) => apt.service === service.name)
                 const percentage =
                   appointments.length > 0 ? (serviceAppointments.length / appointments.length) * 100 : 0
 
