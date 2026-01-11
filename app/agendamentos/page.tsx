@@ -8,15 +8,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Calendar, Clock, ChevronDown, Star, X } from "lucide-react"
 import { BottomNavigation } from "@/components/mobile/bottom-navigation"
 import { DesktopSidebar } from "@/components/desktop/desktop-sidebar"
-import { useApp } from "@/contexts/app-context"
+import { useApi } from "@/contexts/app-context"
+import { useAuthState } from "@/contexts/auth-context"
+import { Appointment } from "@/lib/api"
+import { UserRole } from "@/types/roles"
 
 export default function AgendamentosPage() {
   const [isMobile, setIsMobile] = useState(false)
   const [selectedPeriod, setSelectedPeriod] = useState("Período")
   const [selectedStatus, setSelectedStatus] = useState("Situação")
   const [selectedBarber, setSelectedBarber] = useState("Barbeiro")
+  const [appointments, setAppointments] = useState<Appointment[]>([])
 
-  const { appointments, cancelAppointment, userName } = useApp()
+  const { api } = useApi()
+  const { user } = useAuthState()
 
   useEffect(() => {
     const checkMobile = () => {
@@ -28,6 +33,25 @@ export default function AgendamentosPage() {
 
     return () => window.removeEventListener("resize", checkMobile)
   }, [])
+
+  useEffect(() => {
+    async function fetchAppointments() {
+      if (user) {
+        try {
+          let userAppointments: Appointment[] = []
+          if (user.role === UserRole.BARBER_ADMIN && user.barbershopId) {
+            userAppointments = await api.getBarbershopAppointments(user.barbershopId)
+          } else {
+            userAppointments = await api.getUserAppointments(user.id)
+          }
+          setAppointments(userAppointments)
+        } catch (error) {
+          console.error("Failed to fetch appointments", error)
+        }
+      }
+    }
+    fetchAppointments()
+  }, [api, user])
 
   // Agrupar agendamentos por mês
   const groupedAppointments = appointments.reduce(
@@ -78,9 +102,16 @@ export default function AgendamentosPage() {
     })
   }
 
-  const handleCancelAppointment = (appointmentId: string) => {
+  const handleCancelAppointment = async (appointmentId: string) => {
     if (confirm("Tem certeza que deseja cancelar este agendamento?")) {
-      cancelAppointment(appointmentId)
+      try {
+        await api.cancelAppointment(appointmentId)
+        setAppointments((prev) =>
+          prev.map((apt) => (apt.id === appointmentId ? { ...apt, status: "cancelled" } : apt)),
+        )
+      } catch (error) {
+        console.error("Failed to cancel appointment", error)
+      }
     }
   }
 
@@ -134,12 +165,12 @@ export default function AgendamentosPage() {
                           <div className="flex items-center justify-between mb-1">
                             <h3 className="text-white font-medium">{appointment.barber.name}</h3>
                             <div className="flex items-center gap-2">
-                              {appointment.rating && (
+                              {/* {appointment.rating && (
                                 <div className="flex items-center gap-1">
                                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
                                   <span className="text-white text-sm">{appointment.rating}</span>
                                 </div>
-                              )}
+                              )} */}
                               {appointment.status === "scheduled" && (
                                 <Button
                                   variant="ghost"
@@ -152,7 +183,7 @@ export default function AgendamentosPage() {
                               )}
                             </div>
                           </div>
-                          <p className="text-gray-400 text-sm mb-1">{appointment.service.name}</p>
+                          <p className="text-gray-400 text-sm mb-1">{appointment.service}</p>
                           <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
                             <Calendar className="w-4 h-4" />
                             <span>{formatDate(appointment.date)}</span>
@@ -162,7 +193,7 @@ export default function AgendamentosPage() {
                               <Clock className="w-4 h-4" />
                               <span>{appointment.time}</span>
                               <span className="text-green-400 font-medium">
-                                R$ {appointment.service.price.toFixed(2)}
+                                R$ {appointment.price.toFixed(2)}
                               </span>
                             </div>
                             <Badge className={getStatusColor(appointment.status)}>
@@ -194,7 +225,7 @@ export default function AgendamentosPage() {
   // Desktop: Página completa com sidebar fixa
   return (
     <div className="min-h-screen bg-gray-900 text-white">
-      <DesktopSidebar userName={userName} />
+      <DesktopSidebar userName={user?.name} />
 
       <div className="ml-64 min-h-screen bg-gray-900">
         <div className="p-6 border-b border-gray-700">
@@ -215,7 +246,7 @@ export default function AgendamentosPage() {
             <Button variant="outline" className="bg-gray-800 border-gray-700 text-white hover:bg-gray-700">
               {selectedBarber}
               <ChevronDown className="w-4 h-4 ml-2" />
-            </Button>
+.            </Button>
           </div>
         </div>
 
@@ -267,16 +298,16 @@ export default function AgendamentosPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-gray-400 text-xs">{appointment.service.name}</span>
+                            <span className="text-gray-400 text-xs">{appointment.service}</span>
                             <span className="text-green-400 text-xs font-medium">
-                              R$ {appointment.service.price.toFixed(2)}
+                              R$ {appointment.price.toFixed(2)}
                             </span>
-                            {appointment.rating && (
+                            {/* {appointment.rating && (
                               <div className="flex items-center gap-1">
                                 <Star className="w-3 h-3 text-yellow-500 fill-current" />
                                 <span className="text-yellow-500 text-xs">{appointment.rating}</span>
                               </div>
-                            )}
+                            )} */}
                           </div>
                         </div>
                       </div>
