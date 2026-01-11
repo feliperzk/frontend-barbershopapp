@@ -2,30 +2,6 @@
 
 -----
 
-## Tabela de Conteúdo
-
-1.  [Visão Geral do Projeto](https://www.google.com/search?q=%231-vis%C3%A3o-geral-do-projeto)
-2.  [Capturas de Tela e Design](https://www.google.com/search?q=%232-capturas-de-tela-e-design)
-      * [2.1. Tela de Autenticação](https://www.google.com/search?q=%2321-tela-de-autentica%C3%A7%C3%A3o)
-      * [2.2. Visão Mobile (Dashboard)](https://www.google.com/search?q=%2322-vis%C3%A3o-mobile-dashboard)
-      * [2.3. Tela de Agendamentos](https://www.google.com/search?q=%2323-tela-de-agendamentos)
-      * [2.4. Painel Administrativo](https://www.google.com/search?q=%2324-painel-administrativo)
-3.  [Tecnologias Utilizadas](https://www.google.com/search?q=%233-tecnologias-utilizadas)
-4.  [Estrutura do Projeto](https://www.google.com/search?q=%234-estrutura-do-projeto)
-5.  [Configuração e Instalação Local](https://www.google.com/search?q=%235-configura%C3%A7%C3%A3o-e-instala%C3%A7%C3%A3o-local)
-      * [5.1. Pré-requisitos](https://www.google.com/search?q=%2351-pr%C3%A9-requisitos)
-      * [5.2. Instalação e Execução](https://www.google.com/search?q=%2352-instala%C3%A7%C3%A3o-e-execu%C3%A7%C3%A3o)
-      * [5.3. Scripts Disponíveis](https://www.google.com/search?q=%2353-scripts-dispon%C3%ADveis)
-6.  [Funcionalidades Detalhadas](https://www.google.com/search?q=%236-funcionalidades-detalhadas)
-      * [6.1. Autenticação e Perfis de Usuário](https://www.google.com/search?q=%2361-autentica%C3%A7%C3%A3o-e-perfis-de-usu%C3%A1rio)
-      * [6.2. Fluxo de Agendamento (Booking Flow)](https://www.google.com/search?q=%2362-fluxo-de-agendamento-booking-flow)
-      * [6.3. Painéis de Administração](https://www.google.com/search?q=%2363-pain%C3%A9is-de-administra%C3%A7%C3%A3o)
-      * [6.4. Componentes de UI (shadcn/ui)](https://www.google.com/search?q=%2364-componentes-de-ui-shadcnui)
-7.  [Arquitetura de Dados (Mocks)](https://www.google.com/search?q=%237-arquitetura-de-dados-mocks)
-8.  [Licença](https://www.google.com/search?q=%238-licen%C3%A7a)
-
------
-
 ## 1. Visão Geral do Projeto
 
 Este repositório contém o *front-end* de um sistema de agendamento moderno e responsivo, projetado especificamente para barbearias. A aplicação foi desenvolvida utilizando Next.js com TypeScript, proporcionando uma experiência de usuário rápida e segura em dispositivos móveis e desktop.
@@ -179,24 +155,13 @@ Siga estas etapas para configurar e executar o projeto em seu ambiente de desenv
 Certifique-se de que você tem as seguintes ferramentas instaladas:
 
   * Node.js (versão recomendada: >=18.18.0 ou >=20.0.0)
-  * pnpm (Gerenciador de pacotes preferencial) ou npm/yarn.
+  * npm (Gerenciador de pacotes preferencial) ou pnpm/yarn.
 
 ### 5.2. Instalação e Execução
 
 1.  **Clone o repositório:**
 
-    ```bash
-    git clone [URL_DO_REPOSITORIO]
-    cd front-barbearia
-    ```
-
 2.  **Instale as dependências** (utilizando pnpm):
-
-    ```bash
-    pnpm install
-    ```
-
-    *Ou, se preferir usar npm:*
 
     ```bash
     npm install
@@ -211,28 +176,15 @@ Certifique-se de que você tem as seguintes ferramentas instaladas:
     NEXT_PUBLIC_API_URL="http://localhost:3001/api"
     ```
 
-    *Nota: A ausência desta variável fará a aplicação usar "http://localhost:3001/api" como padrão.*
+    *A ausência desta variável fará a aplicação usar "http://localhost:3001/api" como padrão.*
 
 4.  **Inicie o Servidor de Desenvolvimento:**
 
     ```bash
-    pnpm dev
+    npm run dev
     ```
 
     O aplicativo estará disponível em `http://localhost:3000`.
-
-### 5.3. Scripts Disponíveis
-
-Os scripts de execução estão definidos no `package.json`:
-
-| Script | Comando | Descrição |
-| :--- | :--- | :--- |
-| `dev` | `next dev` | Inicia o servidor de desenvolvimento em modo *hot-reloading*. |
-| `build` | `next build` | Constrói a aplicação para produção, gerando os artefatos no diretório `.next/`. |
-| `start` | `next start` | Inicia o servidor Next.js em modo de produção (deve ser executado após `pnpm build`). |
-| `lint` | `next lint` | Executa o linter para verificar problemas de código. |
-
------
 
 ## 6. Funcionalidades Detalhadas
 
@@ -258,7 +210,7 @@ A tela de login (`LoginForm`) lista as credenciais mockadas para acesso rápido 
 
 O sistema também oferece a opção de **Continuar sem login**, ativando o perfil `isGuest`, que restringe o acesso às funcionalidades de agendamento e perfil.
 
-### 6.2. Fluxo de Agendamento (Booking Flow)
+### 6.2. Fluxo de Agendamento
 
 O processo de agendamento é encapsulado no componente `BookingFlow` e segue uma sequência lógica de 5 etapas:
 
@@ -291,7 +243,7 @@ O `SuperAdminDashboard` tem foco na gestão de múltiplas barbearias:
 
 ### 6.4. Componentes de UI (shadcn/ui)
 
-O projeto utiliza uma extensa coleção de componentes de interface, todos localizados em `components/ui/`. Estes são extensões e personalizações de primitivas do Radix UI.
+O projeto utiliza uma extensa coleção de componentes de interface, todos localizados em `components/ui/`.
 
 | Componente | Uso Principal | Arquivo de Implementação |
 | :--- | :--- | :--- |
@@ -306,7 +258,7 @@ O projeto utiliza uma extensa coleção de componentes de interface, todos local
 
 ## 7. Arquitetura de Dados (Mocks)
 
-O projeto opera em modo *front-end only*, utilizando serviços e dados mockados para simular a interação com um *backend* real.
+O projeto está operando em modo *front-end only*, utilizando serviços e dados mockados para simular a interação com um *backend* real.
 
 ### Serviços Mockados
 
