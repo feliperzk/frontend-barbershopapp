@@ -1,3 +1,7 @@
+[![Netlify Status](https://api.netlify.com/api/v1/badges/08228c97-8b89-4ac9-b9cd-9570fd631c55/deploy-status)](https://app.netlify.com/sites/frontend-barbershopapp/deploys)
+
+[**Acessar o projeto live**](https://frontend-barbershopapp.netlify.app/)
+
 # ✂️ Barbershop App - Sistema de Agendamentos Moderno
 
 -----
