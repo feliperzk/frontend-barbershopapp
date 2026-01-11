@@ -3,7 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { LogOut, User } from "lucide-react"
-import { useAuth } from "@/contexts/auth-context"
+import { useAuthState, useAuthActions } from "@/contexts/auth-context"
 
 interface MobileHeaderProps {
   currentDate: string
@@ -11,7 +11,8 @@ interface MobileHeaderProps {
 }
 
 export function MobileHeader({ currentDate, showStatusBar = true }: MobileHeaderProps) {
-  const { user, logout, isGuest } = useAuth()
+  const { user, isGuest } = useAuthState()
+  const { logout } = useAuthActions()
 
   const handleLogout = async () => {
     if (confirm("Deseja sair da sua conta?")) {
